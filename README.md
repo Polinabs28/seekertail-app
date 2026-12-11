@@ -3,7 +3,7 @@
 **Spare-Change Micro-Vault for Solana long-tails.**
 A mobile-first Progressive Web App that rounds up **any Solana transaction** — Solana Pay, DEX swaps, NFT / store checkouts, DeFi, or transfers — and micro-invests the spare change across vetted Solana long-tail tokens.
 
-**Native Solana Seeker wallet:** SeekerTail connects directly to the device’s built-in **Seed Vault Wallet** via **Mobile Wallet Adapter (MWA) / Seeker Connect**. The dashboard shows **Seeker Seed Vault • Active** and presents the built-in wallet balance directly in-app, GCash-style. External wallets remain secondary in **Settings**.
+**Native Solana Seeker wallet:** SeekerTail connects directly to the device’s built-in **Seed Vault Wallet** via **Mobile Wallet Adapter (MWA) / Seeker Connect**. The dashboard shows **Seeker Seed Vault • Active** and presents the built-in wallet balance directly in-app with a consumer mobile fintech style. External wallets remain secondary in **Settings**.
 
 **Core user protection: Smart Consent Threshold — spare change ≤ $0.50 is handled automatically; round-ups > $1.00 are delegated to the device’s native Seed Vault prompt.**
 
@@ -109,7 +109,7 @@ Labels: **Prime** (75+), **Watch** (55–74), **Risky** (<55). Tap any token for
 - 430px centered app shell on desktop, full-screen on phones with safe-area insets.
 - Dark emerald / Solana gradient theme; bottom navigation: **Vault · Discover · Portfolio · Activity**.
 - Installable PWA with offline app-shell caching and maskable icons.
-- A native **Seeker Seed Vault • Active** status badge replaces the dashboard’s old Connect button, with the built-in Solana Mobile wallet balance shown directly in-app like GCash.
+- A native **Seeker Seed Vault • Active** status badge replaces the dashboard’s old Connect button, with the built-in Solana Mobile wallet balance shown directly in-app with a consumer mobile fintech style.
 - Direct **Seed Vault Wallet** integration through **Mobile Wallet Adapter (MWA) / Seeker Connect**: automatic handling at **≤ $0.50** and native device approval at **> $1.00**.
 - **Phantom** (`window.phantom.solana` / `window.solana`), **Solflare** (`window.solflare`), and **Demo Seeker Wallet** remain secondary under **Settings → External wallet options**.
 - No private keys are ever requested, stored, or transmitted.
