@@ -1,0 +1,14 @@
+# Environment secrets (never commit your CoinGecko key)
+.env
+.env.local
+.env.*.local
+
+# Vercel / Node
+.vercel
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

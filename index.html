@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SeekerTail — Spare-Change Micro-Vault for Solana Long-Tails</title>
+  <meta name="description" content="SeekerTail is a mobile-first PWA that rounds up any Solana transaction — Solana Pay, DEX swaps, NFTs, DeFi, or transfers — and micro-invests the spare change across vetted long-tail tokens, powered by CoinGecko." />
+  <meta name="theme-color" content="#050807" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SeekerTail" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SeekerTail — Spare-Change Micro-Vault" />
+  <meta property="og:description" content="Round up any Solana transaction and auto-invest the spare change. Smart Consent Threshold: Auto ≤ $0.50 | Native Seed Vault approval &gt; $1.00." />
+  <meta property="og:image" content="./icons/icon-512.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { ink: '#050807', mint: '#14f195', sol: '#9945ff' },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['Sora', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.4 3.3"/><path d="M6.1 6.1C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.2-.9"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 15 .7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15Z"/></symbol>
+      <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="4"/><path d="M12 8v1M12 15v1M8 12h1M15 12h1"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></symbol>
+      <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8.1 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10h10Z"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M17 7 7 17M16 17H7V8"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+      <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7Z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+      <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M17 8h1a3 3 0 0 1 0 6h-1"/><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8Z"/><path d="M6 2v2M10 2v2M14 2v2"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="m7 7-4 4 4 4"/><path d="M3 11h14a4 4 0 0 0 4-4V5"/><path d="m17 17 4-4-4-4"/><path d="M21 13H7a4 4 0 0 0-4 4v2"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.94 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3.08V3h4v.08A1.7 1.7 0 0 0 15.06 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.12.37.34.7.66.92.3.22.67.34 1.06.34H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell" id="app">
+    <header class="app-header">
+      <div class="flex items-center justify-between gap-2 px-4 pb-3 pt-3">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" class="h-full w-full">
+              <defs>
+                <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#14f195" />
+                  <stop offset="1" stop-color="#0ea5a0" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="12" fill="url(#brand-grad)" />
+              <path d="M28.6 10.6C26.1 7.4 20.6 6.3 16.7 8.7C12.8 11.1 12.6 16 16.3 18.2C20 20.4 25.4 19.7 27.7 22.8C30.1 26 27.9 30.2 23.5 31.2C19.9 32 16.1 30.9 13.8 28.2" fill="none" stroke="#04120d" stroke-width="3.8" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="truncate font-display text-[16px] font-semibold tracking-tight text-white">SeekerTail</h1>
+              <span class="rounded bg-white/5 px-1 py-px text-[8px] font-semibold uppercase tracking-wider text-white/40">beta</span>
+            </div>
+            <p class="truncate text-[9px] font-medium uppercase tracking-[0.13em] text-emerald-300/60">Solana Mobile × CoinGecko</p>
+          </div>
+        </div>
+        <div id="seed-vault-status" class="wallet-chip is-connected" role="status" aria-label="Seeker Seed Vault active">
+          <span class="wallet-dot" aria-hidden="true"></span>
+          <span class="whitespace-nowrap font-mono text-[9px]">Seeker Seed Vault <span class="text-emerald-300/50">•</span> Active</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="no-scrollbar flex-1 overflow-y-auto px-4 pb-6">
+      <!-- VAULT -->
+      <section class="view is-active" data-view="vault">
+        <div class="mt-2 flex items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Welcome, Seeker</p>
+            <h2 class="mt-1 font-display text-[20px] font-semibold leading-tight text-white">Your spare change, on autopilot.</h2>
+            <p id="today-label" class="mt-0.5 text-[10px] text-white/35">—</p>
+          </div>
+          <div class="streak-pill"><span>🔥</span> 7-day streak</div>
+        </div>
+
+        <div class="vault-card mt-4">
+          <div class="vault-grid" aria-hidden="true"></div>
+          <div class="relative z-10 flex items-start justify-between">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-100/70">Seed Vault Wallet Balance</span>
+                <span class="live-dot" title="Built-in Seed Vault Wallet active"></span>
+              </div>
+              <div class="mt-2 flex items-end gap-2">
+                <span id="vault-balance" class="font-display text-[34px] font-semibold leading-none tracking-tight text-white">$12.84</span>
+                <span class="mb-0.5 rounded-full bg-emerald-300/15 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-emerald-200">USDC</span>
+              </div>
+              <p id="vault-sol" class="mt-1.5 font-mono text-[11px] text-emerald-100/55">≈ 0.0720 SOL</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="topup-btn" class="ghost-pill" title="Add $5 demo USDC to the vault" aria-label="Add 5 demo dollars to the vault">
+                <svg class="icon h-3 w-3"><use href="#i-plus"></use></svg> Add
+              </button>
+              <button id="toggle-balance" class="icon-btn" aria-label="Hide balance" title="Hide balance">
+                <svg class="icon h-4 w-4"><use href="#i-eye"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="relative z-10 mt-3 border-t border-white/10 pt-2.5 text-[9px] leading-relaxed text-emerald-100/50"><strong class="font-semibold text-emerald-100/75">Native on Solana Seeker.</strong> Connects directly to the built-in Seed Vault Wallet via Mobile Wallet Adapter (MWA) / Seeker Connect. Your wallet balance stays in-app; external wallets are secondary in Settings.</p>
+
+          <div id="vault-spark" class="spark relative z-10 mt-2 h-8" aria-hidden="true"></div>
+
+          <div class="relative z-10 mt-2.5 grid grid-cols-2 gap-3 border-t border-white/10 pt-2.5">
+            <div>
+              <p class="text-[10px] font-medium text-emerald-100/60">Daily round-up</p>
+              <div class="segmented mt-1.5" id="roundup-seg" role="group" aria-label="Daily round-up amount">
+                <button class="seg-btn" data-roundup="0.5">$0.50</button>
+                <button class="seg-btn is-active" data-roundup="1">$1.00</button>
+                <button class="seg-btn" data-roundup="2">$2.00</button>
+              </div>
+            </div>
+            <div class="flex flex-col justify-between">
+              <p class="text-[10px] font-medium text-emerald-100/60">Auto-Invest</p>
+              <div class="mt-1.5 flex items-center justify-between">
+                <span id="auto-label" class="font-mono text-[11px] font-medium text-emerald-300">ON</span>
+                <button id="auto-toggle" class="switch is-on" role="switch" aria-checked="true" aria-label="Toggle Auto-Invest">
+                  <span class="switch-knob"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UNIVERSAL SOLANA TRANSACTION ROUND-UP -->
+        <div class="card mt-3 p-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="icon-tile"><svg class="icon h-4 w-4"><use href="#i-sparkles"></use></svg></div>
+              <div>
+                <h3 class="font-display text-[14px] font-semibold text-white">Simulate Any Solana Transaction</h3>
+                <p class="mt-0.5 text-[10.5px] leading-snug text-white/45">Solana Pay, DEX swaps, NFTs, DeFi, or transfers — round up the spare change.</p>
+              </div>
+            </div>
+            <span class="mini-pill shrink-0">Smart Consent</span>
+          </div>
+
+          <div class="mt-3 space-y-1.5" id="sim-presets">
+            <button class="sim-preset is-active" data-sim-preset="coffee">
+              <span class="sim-preset-icon"><svg class="icon h-4 w-4"><use href="#i-coffee"></use></svg></span>
+              <span class="min-w-0 flex-1 text-left">
+                <span class="block text-[11px] font-semibold text-white">Solana Pay Coffee</span>
+                <span class="mt-0.5 block font-mono text-[8.5px] text-white/35">$4.60 → $5.00</span>
+              </span>
+              <span class="sim-spare">+$0.40</span>
+            </button>
+            <button class="sim-preset" data-sim-preset="swap">
+              <span class="sim-preset-icon"><svg class="icon h-4 w-4"><use href="#i-swap"></use></svg></span>
+              <span class="min-w-0 flex-1 text-left">
+                <span class="block text-[11px] font-semibold text-white">DEX Token Swap</span>
+                <span class="mt-0.5 block font-mono text-[8.5px] text-white/35">$19.55 → $20.00</span>
+              </span>
+              <span class="sim-spare">+$0.45</span>
+            </button>
+            <button class="sim-preset" data-sim-preset="checkout">
+              <span class="sim-preset-icon"><svg class="icon h-4 w-4"><use href="#i-bag"></use></svg></span>
+              <span class="min-w-0 flex-1 text-left">
+                <span class="block text-[11px] font-semibold text-white">Store / NFT Checkout</span>
+                <span class="mt-0.5 block font-mono text-[8.5px] text-white/35">$85.00 → $90.00</span>
+              </span>
+              <span class="sim-spare">+$5.00</span>
+            </button>
+          </div>
+
+          <div class="mt-3 grid grid-cols-[1fr_132px] items-end gap-2.5">
+            <label class="block">
+              <span class="text-[9px] font-medium text-white/40">Custom amount (USD)</span>
+              <span class="sim-input mt-1"><span>$</span><input id="sim-custom" type="number" min="0" step="0.01" inputmode="decimal" value="4.60" aria-label="Custom Solana transaction amount" /></span>
+            </label>
+            <div>
+              <span class="text-[9px] font-medium text-white/40">Round up to nearest</span>
+              <div class="segmented mt-1" id="sim-rule-seg" role="group" aria-label="Round-up rule">
+                <button class="seg-btn" data-sim-rule="1">$1</button>
+                <button class="seg-btn is-active" data-sim-rule="5">$5</button>
+                <button class="seg-btn" data-sim-rule="10">$10</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-preview mt-3" aria-live="polite">
+            <div><p>Payment</p><span id="sim-payment">$4.60</span></div>
+            <div><p>Rounded total</p><span id="sim-rounded">$5.00</span></div>
+            <div><p>Spare change</p><span id="sim-spare" class="text-emerald-300">+$0.40</span></div>
+          </div>
+
+          <div class="consent-badge mt-2.5">
+            <svg class="icon h-4 w-4 shrink-0 text-emerald-300"><use href="#i-shield"></use></svg>
+            <div class="min-w-0 flex-1">
+              <p class="text-[9.5px] font-semibold text-white/75">Smart Consent Threshold</p>
+              <p id="sim-consent-note" class="mt-0.5 text-[8.5px] leading-snug text-white/35">Auto ≤ $0.50 · Native Seed Vault approval &gt; $1.00 — larger round-ups are never forced.</p>
+            </div>
+            <button id="consent-settings-btn" class="icon-btn shrink-0" aria-label="Open wallet and round-up settings" title="Settings">
+              <svg class="icon h-3.5 w-3.5"><use href="#i-settings"></use></svg>
+            </button>
+          </div>
+          <p class="mt-2 text-center text-[9px] leading-relaxed text-white/40">Spare change ≤ $0.50 is handled automatically; round-ups &gt; $1.00 are delegated to your device’s native Seed Vault prompt.</p>
+
+          <button id="simulate-btn" class="btn-primary mt-3 w-full">
+            <svg class="icon h-4 w-4"><use href="#i-bolt"></use></svg>
+            <span>Simulate &amp; Round Up</span>
+            <span id="sim-btn-amount" class="btn-amount">+$0.40</span>
+          </button>
+          <p class="mt-2 text-center text-[9px] text-white/30">Simulated Solana transaction · no real funds move</p>
+        </div>
+
+        <div class="card mt-3 p-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="icon-tile"><svg class="icon h-4 w-4"><use href="#i-bolt"></use></svg></div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display text-[14px] font-semibold text-white">Round-Up Auto-Invest</h3>
+                  <span id="engine-state" class="mini-pill">ON</span>
+                </div>
+                <p class="mt-0.5 text-[11px] leading-snug text-white/45">Daily <span id="daily-amount" class="font-medium text-emerald-300/90">$1.00</span> split across the <strong class="font-semibold text-white/70">Top 3 CoinGecko volume-filtered</strong> Solana long-tail tokens — stablecoins and mega-caps excluded.</p>
+              </div>
+            </div>
+            <span class="mt-0.5 shrink-0 text-[9px] font-medium uppercase tracking-wider text-white/25">9:00 AM</span>
+          </div>
+
+          <button id="invest-btn" class="btn-primary mt-3 w-full">
+            <svg class="icon h-4 w-4"><use href="#i-bolt"></use></svg>
+            <span id="invest-btn-label">Trigger Round-Up Auto-Invest Now</span>
+            <span id="invest-amount" class="btn-amount">$1.00</span>
+          </button>
+          <p id="invest-status" class="mt-2 hidden text-center text-[10px] text-emerald-300/80" aria-live="polite"></p>
+          <p class="mt-2 text-center text-[9px] text-white/30">Simulated micro-buys · no real funds move</p>
+        </div>
+
+        <div class="mt-3 grid grid-cols-3 gap-2">
+          <div class="stat">
+            <span id="stat-invested" class="stat-value">$6.87</span>
+            <p>Invested</p>
+          </div>
+          <div class="stat">
+            <span id="stat-tokens" class="stat-value">3</span>
+            <p>Long-tails</p>
+          </div>
+          <div class="stat">
+            <span id="stat-runs" class="stat-value">2</span>
+            <p>Auto-runs</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between">
+          <div>
+            <h3 class="font-display text-[15px] font-semibold text-white">Top long-tail picks</h3>
+            <p class="mt-0.5 text-[10px] text-white/35">CoinGecko volume-filtered · no stablecoins or mega-caps</p>
+          </div>
+          <button class="link-btn" data-nav="discover">
+            View all <svg class="icon h-3 w-3"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+        <div id="top-picks" class="mt-2.5 space-y-2"></div>
+
+        <button id="install-btn" class="card mt-3 hidden w-full items-center justify-between p-3 text-left">
+          <span class="flex items-center gap-2.5">
+            <span class="icon-tile"><svg class="icon h-4 w-4"><use href="#i-phone"></use></svg></span>
+            <span>
+              <span class="block text-[12px] font-semibold text-white">Install SeekerTail</span>
+              <span class="block text-[10px] text-white/40">Add to home screen for the full Seeker feel</span>
+            </span>
+          </span>
+          <svg class="icon h-4 w-4 text-emerald-300"><use href="#i-arrow-up"></use></svg>
+        </button>
+
+        <div class="mt-4 flex items-start gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
+          <svg class="icon mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300/70"><use href="#i-shield"></use></svg>
+          <p class="text-[10px] leading-relaxed text-white/35">Long-tails are volatile. SeekerTail vets tokens with a transparent Safety &amp; Momentum score, but this is a hackathon demo — not financial advice.</p>
+        </div>
+      </section>
+
+      <!-- DISCOVER -->
+      <section class="view" data-view="discover">
+        <div class="mt-4 flex items-start justify-between gap-3">
+          <div>
+            <p class="eyebrow">CoinGecko API</p>
+            <h2 class="mt-1 font-display text-[21px] font-semibold leading-tight text-white">Long-Tail Scanner</h2>
+            <p class="mt-1 text-[10px] text-white/35">Low-to-mid cap Solana ecosystem tokens</p>
+          </div>
+          <button id="refresh-market" class="icon-btn" aria-label="Refresh market data" title="Refresh market data">
+            <svg class="icon h-4 w-4"><use href="#i-refresh"></use></svg>
+          </button>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3 py-2.5">
+          <span id="source-pill" class="live-pill"><span class="live-dot"></span> Syncing…</span>
+          <span id="market-updated" class="text-[9px] text-white/30">CoinGecko</span>
+        </div>
+
+        <div class="search-wrap mt-3">
+          <svg class="icon h-4 w-4 text-white/30"><use href="#i-search"></use></svg>
+          <input id="token-search" type="search" placeholder="Search JUP, KMNO, TNSR…" autocomplete="off" aria-label="Search long-tail tokens" />
+          <button id="search-clear" class="hidden text-white/40" aria-label="Clear search">
+            <svg class="icon h-3.5 w-3.5"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div id="filters" class="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" role="tablist" aria-label="Token filters">
+          <button class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="filter-chip" data-filter="trending" role="tab" aria-selected="false">🔥 Trending</button>
+          <button class="filter-chip" data-filter="micro" role="tab" aria-selected="false">Micro cap</button>
+          <button class="filter-chip" data-filter="momentum" role="tab" aria-selected="false">Momentum 70+</button>
+        </div>
+
+        <div class="mt-4 flex items-baseline justify-between gap-2">
+          <p class="text-[10px] font-medium uppercase tracking-wider text-white/30"><span id="token-count">0</span> long-tails</p>
+          <p class="text-[9px] text-emerald-300/60">Safety + Momentum score</p>
+        </div>
+
+        <div id="token-list" class="mt-2 space-y-2"></div>
+
+        <div class="card mt-4 p-4">
+          <div class="flex items-center gap-2">
+            <svg class="icon h-4 w-4 text-emerald-300"><use href="#i-shield"></use></svg>
+            <h3 class="font-display text-[13px] font-semibold text-white">How the score works</h3>
+          </div>
+          <div class="mt-3 space-y-2.5">
+            <div class="score-explain"><span>Momentum</span><span>40%</span><p>24h &amp; 7d price action plus turnover.</p></div>
+            <div class="score-explain"><span>Safety</span><span>35%</span><p>Volatility, market-cap depth, drawdown control.</p></div>
+            <div class="score-explain"><span>Liquidity</span><span>25%</span><p>24h volume relative to market cap.</p></div>
+          </div>
+          <p id="source-note" class="mt-3 border-t border-white/[0.06] pt-3 text-[9px] leading-relaxed text-white/30">Live market data: CoinGecko <span class="font-mono text-white/45">/coins/markets</span>, pinned to a curated Solana long-tail universe so stablecoins, LSTs and bridged majors stay out. If CoinGecko rate-limits, a curated demo dataset keeps the app usable.</p>
+        </div>
+      </section>
+
+      <!-- PORTFOLIO -->
+      <section class="view" data-view="portfolio">
+        <div class="mt-4 flex items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Your bag</p>
+            <h2 class="mt-1 font-display text-[21px] font-semibold leading-tight text-white">Portfolio</h2>
+            <p class="mt-1 text-[10px] text-white/35">Micro-positions from Round-Up Auto-Invest</p>
+          </div>
+          <button class="icon-btn" data-nav="discover" aria-label="Discover tokens" title="Discover tokens">
+            <svg class="icon h-4 w-4"><use href="#i-plus"></use></svg>
+          </button>
+        </div>
+
+        <div class="portfolio-card mt-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100/60">Invested value</p>
+              <p id="portfolio-total" class="mt-1.5 font-display text-[32px] font-semibold leading-none text-white">$0.00</p>
+              <p id="portfolio-pnl" class="mt-1.5 font-mono text-[11px] text-white/40">$0.00 all-time</p>
+            </div>
+            <span class="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2 py-1 text-[9px] font-semibold text-emerald-200">SOLANA</span>
+          </div>
+
+          <div class="mt-4 flex items-center gap-4">
+            <div id="portfolio-donut" class="donut" style="--segments: conic-gradient(#14f195 0 100%)">
+              <div class="donut-hole">
+                <span id="donut-count">0</span>
+                <small>tokens</small>
+              </div>
+            </div>
+            <div id="portfolio-legend" class="flex-1 space-y-1.5"></div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
+            <div>
+              <p class="text-[9px] uppercase tracking-wider text-white/30">Auto-invested</p>
+              <p id="portfolio-invested" class="mt-0.5 font-mono text-[13px] font-medium text-white">$0.00</p>
+            </div>
+            <div>
+              <p class="text-[9px] uppercase tracking-wider text-white/30">Vault available</p>
+              <p id="portfolio-vault" class="mt-0.5 font-mono text-[13px] font-medium text-white">$0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between">
+          <h3 class="font-display text-[15px] font-semibold text-white">Holdings</h3>
+          <span id="holdings-count" class="text-[10px] font-medium text-white/30">0 assets</span>
+        </div>
+        <div id="holdings-list" class="mt-2.5 space-y-2"></div>
+
+        <div class="card mt-4 flex items-center gap-3 p-4">
+          <div class="icon-tile"><svg class="icon h-4 w-4"><use href="#i-bolt"></use></svg></div>
+          <div class="min-w-0 flex-1">
+            <p class="text-[12px] font-semibold text-white">Next auto-invest</p>
+            <p id="next-run" class="mt-0.5 text-[10px] text-white/40">Daily at 9:00 AM · $1.00</p>
+          </div>
+          <span id="portfolio-auto-pill" class="mini-pill">ON</span>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="view" data-view="activity">
+        <div class="mt-4 flex items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Ledger</p>
+            <h2 class="mt-1 font-display text-[21px] font-semibold leading-tight text-white">Activity</h2>
+            <p class="mt-1 text-[10px] text-white/35">Every spare cent, accounted for</p>
+          </div>
+          <button id="reset-btn" class="ghost-pill" title="Reset demo data">
+            <svg class="icon h-3 w-3"><use href="#i-refresh"></use></svg> Reset
+          </button>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <div class="stat">
+            <span id="activity-total" class="stat-value">$0.00</span>
+            <p>Total invested</p>
+          </div>
+          <div class="stat">
+            <span id="activity-runs" class="stat-value">0</span>
+            <p>Auto-invest runs</p>
+          </div>
+          <div class="stat">
+            <span id="activity-roundups" class="stat-value">0</span>
+            <p>Round-ups</p>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between">
+          <h3 class="font-display text-[15px] font-semibold text-white">Transactions</h3>
+          <span id="tx-count" class="text-[10px] font-medium text-white/30">0 records</span>
+        </div>
+        <div id="tx-list" class="mt-2.5 space-y-4"></div>
+
+        <div class="mt-5 flex items-start gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
+          <svg class="icon mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300/70"><use href="#i-info"></use></svg>
+          <p class="text-[10px] leading-relaxed text-white/35">Transactions and balances are stored locally in your browser. Signatures are simulated for the hackathon demo — no mainnet funds are moved.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary">
+      <div class="grid grid-cols-4 px-2">
+        <button class="nav-btn is-active" data-tab="vault" aria-selected="true">
+          <span class="nav-icon"><svg class="icon h-[18px] w-[18px]"><use href="#i-vault"></use></svg></span>
+          <span>Vault</span>
+        </button>
+        <button class="nav-btn" data-tab="discover" aria-selected="false">
+          <span class="nav-icon"><svg class="icon h-[18px] w-[18px]"><use href="#i-compass"></use></svg></span>
+          <span>Discover</span>
+        </button>
+        <button class="nav-btn" data-tab="portfolio" aria-selected="false">
+          <span class="nav-icon"><svg class="icon h-[18px] w-[18px]"><use href="#i-pie"></use></svg></span>
+          <span>Portfolio</span>
+        </button>
+        <button class="nav-btn" data-tab="activity" aria-selected="false">
+          <span class="nav-icon"><svg class="icon h-[18px] w-[18px]"><use href="#i-activity"></use></svg></span>
+          <span>Activity</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- WALLET SHEET -->
+  <div id="sheet-wallet" class="sheet-root hidden" role="dialog" aria-modal="true" aria-labelledby="wallet-title">
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="wallet-title" class="font-display text-[20px] font-semibold text-white">External wallet options</h2>
+          <p class="mt-1 text-[11px] leading-relaxed text-white/40">Seeker Seed Vault is the primary wallet on Solana Mobile. These secondary options are optional; SeekerTail never stores private keys.</p>
+        </div>
+        <button class="icon-btn shrink-0" data-close-sheet aria-label="Close wallet sheet">
+          <svg class="icon h-4 w-4"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div id="wallet-connected" class="mt-4 hidden rounded-2xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3.5">
+        <div class="flex items-center gap-3">
+          <span class="wallet-avatar"><svg class="icon h-5 w-5"><use href="#i-check"></use></svg></span>
+          <div class="min-w-0 flex-1">
+            <p id="connected-provider" class="text-[12px] font-semibold text-white">Seeker Wallet</p>
+            <p id="connected-address" class="truncate font-mono text-[10px] text-emerald-200/70">SeeK…</p>
+          </div>
+          <button class="icon-btn" data-copy-address aria-label="Copy wallet address" title="Copy address">
+            <svg class="icon h-3.5 w-3.5"><use href="#i-copy"></use></svg>
+          </button>
+        </div>
+        <div class="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+          <span class="flex items-center gap-1.5 text-[10px] text-white/40">
+            <span class="live-dot"></span> Connected
+          </span>
+          <button id="disconnect-btn" class="text-[10px] font-semibold text-rose-300/80">Disconnect</button>
+        </div>
+      </div>
+
+      <div class="mt-4 space-y-2">
+        <button class="wallet-option" data-wallet="phantom">
+          <span class="wallet-icon wallet-icon-phantom"><svg class="icon-fill h-5 w-5"><use href="#i-ghost"></use></svg></span>
+          <span class="flex-1 text-left">
+            <span class="block text-[13px] font-semibold text-white">Phantom</span>
+            <span class="block text-[10px] text-white/35">Browser extension / mobile</span>
+          </span>
+          <span class="wallet-status" id="phantom-status">Detected</span>
+        </button>
+        <button class="wallet-option" data-wallet="solflare">
+          <span class="wallet-icon wallet-icon-solflare"><svg class="icon h-5 w-5"><use href="#i-sun"></use></svg></span>
+          <span class="flex-1 text-left">
+            <span class="block text-[13px] font-semibold text-white">Solflare</span>
+            <span class="block text-[10px] text-white/35">Browser extension / mobile</span>
+          </span>
+          <span class="wallet-status" id="solflare-status">Detected</span>
+        </button>
+        <button class="wallet-option is-demo" data-wallet="demo">
+          <span class="wallet-icon wallet-icon-demo"><svg class="icon h-5 w-5"><use href="#i-sparkles"></use></svg></span>
+          <span class="flex-1 text-left">
+            <span class="block text-[13px] font-semibold text-white">Demo Seeker Wallet</span>
+            <span class="block text-[10px] text-white/35">Instant test wallet · simulated</span>
+          </span>
+          <span class="mini-pill">Demo</span>
+        </button>
+      </div>
+
+      <p class="mt-4 text-center text-[9px] text-white/25">Primary: Seeker Seed Vault via MWA · Secondary: Phantom · Solflare</p>
+    </div>
+  </div>
+
+  <!-- RECEIPT SHEET -->
+  <div id="sheet-receipt" class="sheet-root hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div id="receipt-content"></div>
+    </div>
+  </div>
+
+  <!-- OPTIONAL ROUND-UP CONSENT SHEET -->
+  <div id="sheet-consent" class="sheet-root hidden" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div id="consent-content"></div>
+    </div>
+  </div>
+
+  <!-- ROUND-UP CONSENT SETTINGS SHEET -->
+  <div id="sheet-settings" class="sheet-root hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-panel max-h-[92dvh] overflow-y-auto no-scrollbar">
+      <div class="sheet-handle"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="settings-title" class="font-display text-[20px] font-semibold text-white">Settings</h2>
+          <p class="mt-1 text-[11px] leading-relaxed text-white/40">Native Seed Vault wallet, round-up consent, and secondary external wallet options.</p>
+        </div>
+        <button class="icon-btn shrink-0" data-close-sheet aria-label="Close consent settings">
+          <svg class="icon h-4 w-4"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="card mt-4 p-3.5">
+        <div class="flex items-center gap-3">
+          <span class="wallet-avatar"><svg class="icon h-5 w-5"><use href="#i-wallet"></use></svg></span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[12px] font-semibold text-white">Seeker Seed Vault Wallet</p>
+            <p class="mt-0.5 text-[10px] leading-relaxed text-white/35">Built-in · MWA / Seeker Connect · Active</p>
+          </div>
+          <span class="mini-pill">Primary</span>
+        </div>
+        <button id="wallet-chip" class="ghost-pill mt-3 w-full justify-center py-2" aria-label="Open secondary external wallet options">External wallet options</button>
+      </div>
+
+      <div class="card mt-2.5 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[12px] font-semibold text-white">Auto-Approve Limit</p>
+          <span class="mini-pill">Default $0.50</span>
+        </div>
+        <p class="mt-1 text-[10px] leading-relaxed text-white/35">Spare change at or below this limit is handled automatically with no popup. Round-ups above $1.00 always use the device’s native Seed Vault prompt.</p>
+        <div class="segmented mt-3 !grid-cols-2" id="auto-limit-seg" role="group" aria-label="Auto-approve limit">
+          <button class="seg-btn is-active" data-auto-limit="0.5">≤ $0.50</button>
+          <button class="seg-btn" data-auto-limit="1">≤ $1.00</button>
+        </div>
+      </div>
+
+      <div class="card mt-2.5 flex items-center gap-3 p-3.5">
+        <div class="min-w-0 flex-1">
+          <p class="text-[12px] font-semibold text-white">Ask above $0.50</p>
+          <p class="mt-1 text-[10px] leading-relaxed text-white/35">Extra protection: confirm the $0.51–$1.00 range too, even when your auto-approve limit is $1.00.</p>
+        </div>
+        <button id="ask50-toggle" class="switch" role="switch" aria-checked="false" aria-label="Ask above 50 cents">
+          <span class="switch-knob"></span>
+        </button>
+      </div>
+
+      <div class="mt-3 flex items-start gap-2 rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.05] p-3">
+        <svg class="icon mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300"><use href="#i-shield"></use></svg>
+        <p class="text-[10px] leading-relaxed text-emerald-100/55"><strong class="text-emerald-200">Smart Consent Threshold:</strong> Auto ≤ $0.50 | Native Seed Vault approval &gt; $1.00. Declining always pays the exact amount — round-ups are never forced.</p>
+      </div>
+      <button class="btn-primary mt-4 w-full" data-close-sheet>Done</button>
+    </div>
+  </div>
+
+  <!-- TOKEN DETAIL SHEET -->
+  <div id="sheet-token" class="sheet-root hidden" role="dialog" aria-modal="true" aria-labelledby="token-sheet-title">
+    <div class="sheet-backdrop" data-close-sheet></div>
+    <div class="sheet-panel max-h-[92dvh] overflow-y-auto no-scrollbar">
+      <div class="sheet-handle"></div>
+      <div id="token-detail"></div>
+    </div>
+  </div>
+  <div id="toast-container" class="pointer-events-none fixed bottom-28 left-1/2 z-[80] flex w-full max-w-[400px] -translate-x-1/2 flex-col items-center gap-2 px-4" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
